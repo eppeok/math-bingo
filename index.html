@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Maths Bingo – KidsFunLearnClub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%22 height=%2732%22 rx=%277%22 fill=%27%2306090f%27/%3E%3Crect x=%271%22 y=%271%22 width=%2230%22 height=%2230%22 rx=%226%22 fill=%27none%27 stroke=%27%231a2840%27 stroke-width=%271%27/%3E%3Ctext x=%2216%22 y=%2224%22 font-family=%27system-ui%27 font-size=%2721%22 font-weight=%27900%27 text-anchor='middle' fill=%27%233b82f6%27%3EE%3C/text%3E%3C/svg%3E"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#06090f;color:#e2e8f0;font-family:system-ui,sans-serif;min-height:100vh}
+header{background:#0d1117;border-bottom:1px solid #1a2840;padding:14px 20px;display:flex;align-items:center;gap:12px}
+header h1{font-size:1.2rem;font-weight:800;background:linear-gradient(135deg,#22c55e,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.back{color:#64748b;text-decoration:none;font-size:.85rem}.back:hover{color:#94a3b8}
+main{max-width:680px;margin:0 auto;padding:24px 16px}
+
+.btn{border:none;border-radius:10px;color:#fff;cursor:pointer;font-size:.95rem;font-weight:700;padding:10px 24px}
+.btn-green{background:linear-gradient(135deg,#22c55e,#16a34a)}.btn-green:hover{opacity:.9}
+.btn-blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}.btn-blue:hover{opacity:.9}
+.btn-red{background:linear-gradient(135deg,#ef4444,#b91c1c)}.btn-red:hover{opacity:.9}
+.btn-yellow{background:linear-gradient(135deg,#f59e0b,#d97706)}.btn-yellow:hover{opacity:.9}
+.btn-ghost{background:#1e293b;color:#94a3b8}.btn-ghost:hover{background:#334155}
+
+/* mode picker */
+.mode-card{background:#0d1117;border:1px solid #1a2840;border-radius:16px;padding:24px;margin-bottom:16px;text-align:center}
+.mode-title{font-size:1rem;font-weight:700;color:#f1f5f9;margin-bottom:8px}
+.mode-sub{font-size:.82rem;color:#64748b;margin-bottom:20px;line-height:1.5}
+.mode-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* difficulty pills */
+.diff-row{display:flex;gap:8px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.diff-pill{background:#111827;border:1px solid #1a2840;border-radius:8px;color:#64748b;cursor:pointer;font-size:.8rem;font-weight:700;padding:6px 16px}
+.diff-pill.active{background:#14532d;border-color:#22c55e;color:#86efac}
+
+/* question display */
+.q-display{background:#0d1117;border:1px solid #1e3a5f;border-radius:16px;padding:20px;text-align:center;margin-bottom:16px}
+.q-label{font-size:.72rem;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.q-text{font-size:2rem;font-weight:900;color:#f1f5f9;margin-bottom:8px}
+.q-ans{font-size:.85rem;color:#64748b}
+.reveal-btn{background:none;border:1px solid #1a2840;border-radius:6px;color:#64748b;cursor:pointer;font-size:.78rem;padding:4px 12px;margin-top:6px}
+.reveal-btn:hover{border-color:#f59e0b;color:#f59e0b}
+.q-answer-reveal{color:#f59e0b;font-size:1.3rem;font-weight:800;margin-top:8px}
+
+/* bingo card */
+.card-wrap{margin-bottom:16px}
+.card-label{font-size:.72rem;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;text-align:center}
+.bingo-card{display:grid;gap:4px;margin:0 auto}
+.bingo-card.size-4{grid-template-columns:repeat(4,1fr);max-width:320px}
+.bingo-card.size-5{grid-template-columns:repeat(5,1fr);max-width:400px}
+.bingo-cell{aspect-ratio:1;background:#0d1117;border:1px solid #1a2840;border-radius:8px;color:#e2e8f0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;transition:all .15s;user-select:none}
+.bingo-cell:hover{border-color:#22c55e;background:#0f2d1f}
+.bingo-cell.marked{background:linear-gradient(135deg,#14532d,#166534);border-color:#22c55e;color:#86efac}
+.bingo-cell.free{background:#1e3a5f;border-color:#3b82f6;color:#60a5fa;cursor:default}
+.bingo-cell.winning{animation:pulse-win .5s ease-in-out infinite alternate}
+@keyframes pulse-win{from{background:#14532d}to{background:#16a34a;box-shadow:0 0 12px #22c55e88}}
+
+/* status bar */
+.status-bar{background:#0d1117;border:1px solid #1a2840;border-radius:12px;display:flex;gap:16px;margin-bottom:16px;padding:12px 16px;align-items:center;flex-wrap:wrap}
+.status-bar .stat{text-align:center}
+.status-bar .val{font-size:1.2rem;font-weight:800;color:#22c55e}
+.status-bar .lbl{font-size:.68rem;color:#64748b;text-transform:uppercase}
+
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+
+/* win overlay */
+.win-banner{background:linear-gradient(135deg,#14532d,#1a3a0f);border:2px solid #22c55e;border-radius:16px;padding:24px;text-align:center;margin-bottom:16px;display:none}
+.win-banner.show{display:block}
+.win-banner h2{font-size:2rem;font-weight:900;color:#86efac;margin-bottom:8px}
+.win-banner p{color:#4ade80;font-size:.95rem}
+
+.screen{display:none}.screen.active{display:block}
+
+/* teacher mode */
+.teacher-panel{background:#0d1117;border:1px solid #1a2840;border-radius:14px;padding:16px;margin-bottom:14px}
+.teacher-title{font-size:.8rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.called-list{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;margin-top:8px}
+.called-num{background:#14532d;border-radius:6px;color:#86efac;font-size:.8rem;font-weight:700;padding:3px 10px}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="https://eppeok.github.io">← Hub</a>
+  <h1>🎱 Maths Bingo</h1>
+</header>
+<main>
+
+  <!-- SETUP SCREEN -->
+  <div class="screen active" id="screen-setup">
+    <div class="mode-card">
+      <div class="mode-title">🎮 Choose Your Mode</div>
+      <div class="mode-sub">Solo: play by yourself, answering questions.<br>Teacher: call out questions for the class!</div>
+      <div class="mode-btns">
+        <button class="btn btn-green" onclick="startGame('solo')">🎯 Solo Play</button>
+        <button class="btn btn-blue" onclick="startGame('teacher')">👩‍🏫 Teacher Mode</button>
+      </div>
+    </div>
+
+    <div class="mode-card">
+      <div class="mode-title">📐 Difficulty</div>
+      <div class="diff-row" id="diff-row">
+        <div class="diff-pill active" data-d="easy" onclick="setDiff(this)">Easy (+ −)</div>
+        <div class="diff-pill" data-d="medium" onclick="setDiff(this)">Medium (× ÷)</div>
+        <div class="diff-pill" data-d="hard" onclick="setDiff(this)">Hard (mixed)</div>
+      </div>
+      <div class="mode-title" style="margin-top:12px">Card Size</div>
+      <div class="diff-row" id="size-row">
+        <div class="diff-pill active" data-s="4" onclick="setSize(this)">4 × 4</div>
+        <div class="diff-pill" data-s="5" onclick="setSize(this)">5 × 5</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOLO GAME SCREEN -->
+  <div class="screen" id="screen-solo">
+    <div class="status-bar">
+      <div class="stat"><div class="val" id="s-marked">0</div><div class="lbl">Marked</div></div>
+      <div class="stat"><div class="val" id="s-q">0</div><div class="lbl">Questions</div></div>
+      <div class="stat"><div class="val" id="s-lines">0</div><div class="lbl">Lines</div></div>
+    </div>
+
+    <div class="win-banner" id="win-banner">
+      <h2>🎉 BINGO!</h2>
+      <p>You got a line — well done!</p>
+    </div>
+
+    <div class="q-display">
+      <div class="q-label">Answer this question — find the number on your card!</div>
+      <div class="q-text" id="s-question">—</div>
+      <button class="reveal-btn" onclick="revealAnswer()">Show answer</button>
+      <div class="q-answer-reveal" id="s-reveal" style="display:none"></div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-blue" onclick="nextQuestion()">Next Question ▶</button>
+      <button class="btn btn-ghost" onclick="backToSetup()">← New Game</button>
+    </div>
+
+    <div class="card-wrap">
+      <div class="card-label">Your Bingo Card — tap a number to mark it!</div>
+      <div class="bingo-card" id="solo-card"></div>
+    </div>
+  </div>
+
+  <!-- TEACHER SCREEN -->
+  <div class="screen" id="screen-teacher">
+    <div class="teacher-panel">
+      <div class="teacher-title">📢 Current Question — read this out loud!</div>
+      <div class="q-text" id="t-question" style="font-size:1.8rem;font-weight:900;color:#f1f5f9;margin-bottom:8px">—</div>
+      <button class="reveal-btn" onclick="revealTeacher()">Show answer</button>
+      <div class="q-answer-reveal" id="t-reveal" style="display:none"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn btn-blue" onclick="nextTeacher()">Next Question ▶</button>
+        <button class="btn btn-ghost" onclick="backToSetup()">← New Game</button>
+      </div>
+    </div>
+
+    <div class="teacher-panel">
+      <div class="teacher-title">✅ Called Answers</div>
+      <div class="called-list" id="called-list"></div>
+    </div>
+
+    <div class="card-wrap">
+      <div class="card-label">Sample Card (to check a winner)</div>
+      <div class="bingo-card" id="teacher-card"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+let difficulty='easy', cardSize=4, gameMode='solo';
+let cardNumbers=[], markedCells=new Set();
+let questionQueue=[], qIdx=0, calledAnswers=[];
+let linesWon=0, markedCount=0;
+
+function setDiff(el){
+  document.querySelectorAll('#diff-row .diff-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); difficulty=el.dataset.d;
+}
+function setSize(el){
+  document.querySelectorAll('#size-row .diff-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); cardSize=parseInt(el.dataset.s);
+}
+
+// Generate questions
+function generateQuestions(){
+  const qs=[];
+  if(difficulty==='easy'||difficulty==='hard'){
+    for(let a=1;a<=20;a++) for(let b=1;b<=20;b++){
+      qs.push({q:`${a} + ${b}`,a:a+b});
+      if(a>=b) qs.push({q:`${a} − ${b}`,a:a-b});
+    }
+  }
+  if(difficulty==='medium'||difficulty==='hard'){
+    for(let a=1;a<=12;a++) for(let b=1;b<=12;b++){
+      qs.push({q:`${a} × ${b}`,a:a*b});
+      if(a*b<=100&&b>0&&(a*b)%b===0) qs.push({q:`${a*b} ÷ ${b}`,a:a});
+    }
+  }
+  return qs.sort(()=>Math.random()-.5);
+}
+
+// Generate bingo card numbers based on answer range
+function generateCard(){
+  const allQs=generateQuestions();
+  const answers=[...new Set(allQs.map(q=>q.a))].filter(n=>n>=0&&n<=100);
+  const shuffled=answers.sort(()=>Math.random()-.5);
+  const total=cardSize*cardSize;
+  const nums=shuffled.slice(0,total-(cardSize===5?1:0));
+  if(cardSize===5){nums.splice(12,0,'FREE');}
+  return nums.slice(0,total);
+}
+
+function startGame(mode){
+  gameMode=mode;
+  cardNumbers=generateCard();
+  markedCells=new Set();
+  questionQueue=generateQuestions();
+  qIdx=0; calledAnswers=[]; linesWon=0; markedCount=0;
+  if(cardSize===5) markedCells.add(12); // free space
+
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+
+  if(mode==='solo'){
+    document.getElementById('screen-solo').classList.add('active');
+    renderSoloCard();
+    nextQuestion();
+  } else {
+    document.getElementById('screen-teacher').classList.add('active');
+    renderTeacherCard();
+    nextTeacher();
+  }
+}
+
+function renderSoloCard(){
+  const grid=document.getElementById('solo-card');
+  grid.className='bingo-card size-'+cardSize;
+  grid.innerHTML='';
+  cardNumbers.forEach((n,i)=>{
+    const cell=document.createElement('div');
+    cell.className='bingo-cell'+(n==='FREE'?' free':'')+(markedCells.has(i)?' marked':'');
+    cell.textContent=n;
+    cell.dataset.idx=i;
+    if(n!=='FREE') cell.onclick=()=>toggleCell(i);
+    grid.appendChild(cell);
+  });
+}
+
+function toggleCell(i){
+  if(markedCells.has(i)){markedCells.delete(i);}
+  else{markedCells.add(i);}
+  markedCount=markedCells.size;
+  document.getElementById('s-marked').textContent=markedCount;
+  renderSoloCard();
+  checkWin();
+}
+
+function checkWin(){
+  const s=cardSize;
+  const winning=new Set();
+  // rows
+  for(let r=0;r<s;r++){
+    const row=[...Array(s)].map((_,c)=>r*s+c);
+    if(row.every(i=>markedCells.has(i))){row.forEach(i=>winning.add(i));}
+  }
+  // cols
+  for(let c=0;c<s;c++){
+    const col=[...Array(s)].map((_,r)=>r*s+c);
+    if(col.every(i=>markedCells.has(i))){col.forEach(i=>winning.add(i));}
+  }
+  // diags
+  const d1=[...Array(s)].map((_,i)=>i*s+i);
+  const d2=[...Array(s)].map((_,i)=>i*s+(s-1-i));
+  if(d1.every(i=>markedCells.has(i))){d1.forEach(i=>winning.add(i));}
+  if(d2.every(i=>markedCells.has(i))){d2.forEach(i=>winning.add(i));}
+
+  const newLines=winning.size>0?1:0; // simplified: show banner on first line
+  const cells=document.querySelectorAll('#solo-card .bingo-cell');
+  cells.forEach((c,i)=>{if(winning.has(i))c.classList.add('winning');else c.classList.remove('winning');});
+  if(winning.size>0&&linesWon===0){linesWon=1;document.getElementById('s-lines').textContent=1;document.getElementById('win-banner').classList.add('show');}
+}
+
+function nextQuestion(){
+  document.getElementById('win-banner').classList.remove('show');
+  if(qIdx>=questionQueue.length) qIdx=0;
+  const q=questionQueue[qIdx++];
+  document.getElementById('s-question').textContent=q.q+' = ?';
+  document.getElementById('s-reveal').textContent='Answer: '+q.a;
+  document.getElementById('s-reveal').style.display='none';
+  document.getElementById('s-q').textContent=qIdx;
+}
+function revealAnswer(){document.getElementById('s-reveal').style.display='block';}
+
+// TEACHER
+function renderTeacherCard(){
+  const grid=document.getElementById('teacher-card');
+  grid.className='bingo-card size-'+cardSize;
+  grid.innerHTML='';
+  cardNumbers.forEach((n,i)=>{
+    const cell=document.createElement('div');
+    cell.className='bingo-cell'+(n==='FREE'?' free':'');
+    cell.textContent=n;
+    grid.appendChild(cell);
+  });
+}
+function nextTeacher(){
+  if(qIdx>=questionQueue.length) qIdx=0;
+  const q=questionQueue[qIdx++];
+  document.getElementById('t-question').textContent=q.q+' = ?';
+  document.getElementById('t-reveal').textContent='Answer: '+q.a;
+  document.getElementById('t-reveal').style.display='none';
+  calledAnswers.push(q.a);
+  const list=document.getElementById('called-list');
+  const span=document.createElement('span');
+  span.className='called-num';
+  span.textContent=q.a;
+  list.appendChild(span);
+  // highlight matching cells on teacher card
+  document.querySelectorAll('#teacher-card .bingo-cell').forEach(c=>{
+    if(calledAnswers.includes(parseInt(c.textContent))){c.classList.add('marked');}
+  });
+}
+function revealTeacher(){document.getElementById('t-reveal').style.display='block';}
+
+function backToSetup(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-setup').classList.add('active');
+}
+</script>
+</body>
+</html>
